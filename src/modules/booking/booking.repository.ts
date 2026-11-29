@@ -1,7 +1,11 @@
 import { pool } from "../../config/db";
 import { AppError } from "../../utils/AppError";
 import type { IEvent } from "../event/event.interface";
-import type { IBooking, IBookingResponse } from "./booking.interface";
+import type {
+  IBooking,
+  IBookingResponse,
+  IBookingRow,
+} from "./booking.interface";
 
 const findEventById = async (id: number): Promise<IEvent | null> => {
   const result = await pool.query(
@@ -54,7 +58,7 @@ const recordBooking = async (
 };
 
 const find = async (attendee_id: number): Promise<IBookingResponse[]> => {
-  const result = await pool.query(
+  const result = await pool.query<IBookingRow>(
     `
     SELECT 
      bookings.id,
@@ -62,12 +66,10 @@ const find = async (attendee_id: number): Promise<IBookingResponse[]> => {
      bookings.total_price,
      bookings.status,
      bookings.created_at,
-     json_build_object(
-     'id',events.id,
-     'title',events.title,
-     'date',events.date,
-     'location',events.location
-     )AS event
+     events.id AS event_id,
+     events.title AS event_title,
+     events.date AS event_date,
+     events.location AS event_location
      FROM bookings
      INNER JOIN events ON bookings.event_id=events.id
      WHERE bookings.attendee_id = $1
@@ -75,8 +77,19 @@ const find = async (attendee_id: number): Promise<IBookingResponse[]> => {
      `,
     [attendee_id],
   );
-
-  return result.rows;
+  return result.rows.map((row: IBookingRow) => ({
+    id: row.id,
+    event: {
+      id: row.event_id,
+      title: row.event_title,
+      date: row.event_date,
+      location: row.event_location,
+    },
+    tickets_booked: row.tickets_booked,
+    total_price: row.total_price,
+    status: row.status,
+    created_at: row.created_at,
+  }));
 };
 
 const findById = async (id: number): Promise<IBooking | null> => {

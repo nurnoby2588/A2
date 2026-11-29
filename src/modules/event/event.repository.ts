@@ -1,5 +1,9 @@
 import { pool } from "../../config/db";
-import { type IEvent, type TSingleEventResponse } from "./event.interface";
+import {
+  type IEvent,
+  type IEventRow,
+  type TSingleEventResponse,
+} from "./event.interface";
 
 const create = async (
   title: string,
@@ -46,20 +50,24 @@ const find = async (search?: string): Promise<IEvent[]> => {
 };
 
 const findById = async (id: number): Promise<TSingleEventResponse | null> => {
-  const result = await pool.query(
+  const result = await pool.query<IEventRow>(
     `SELECT 
     events.*,
-     json_build_object(
-     'id', users.id,
-     'name', users.name,
-     'email', users.email
-     )AS organizer 
+    users.id AS user_id,
+    users.name AS user_name,
+    users.email AS user_email
       FROM events  
       INNER JOIN users ON organizer_id=users.id
     WHERE events.id=$1`,
     [id],
   );
-  return result.rows[0] ?? null;
+  const row = result.rows[0];
+  if (!row) return null;
+  const { user_email, user_id, user_name, ...event } = row;
+  return {
+    ...event,
+    organizer: { id: user_id, name: user_name, email: user_email },
+  };
 };
 
 const countTicketBook = async (eventId: number): Promise<number> => {

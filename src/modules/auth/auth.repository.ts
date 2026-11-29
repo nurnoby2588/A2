@@ -7,6 +7,10 @@ const findByEmail = async (email: string): Promise<IUser | null> => {
   ]);
   return result.rows[0] ?? null;
 };
+const findById = async (id: number): Promise<IUser | null> => {
+  const result = await pool.query(`SELECT * FROM users WHERE id=$1`, [id]);
+  return result.rows[0] ?? null;
+};
 
 const create = async (
   name: string,
@@ -26,4 +30,5 @@ const create = async (
 export const authRepository = {
   findByEmail,
   create,
+  findById
 };

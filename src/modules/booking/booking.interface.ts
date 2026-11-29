@@ -25,7 +25,17 @@ export type IBookingResponse = Omit<
   event: {
     id: number;
     title: string;
-    date: string;
+    date: Date;
     location: string;
   };
 };
+
+export interface IBookingRow extends Omit<
+  IBooking,
+  "event_id" | "attendee_id" | "updated_at"
+> {
+  event_id: number;
+  event_title: string;
+  event_date: Date;
+  event_location: string;
+}
