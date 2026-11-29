@@ -2,14 +2,14 @@ import type { Response } from "express";
 import type { FieldError } from "./AppError";
 
 const sendResponse = {
-  success: <T>(res: Response, message: string, data: T) => {
+  success: <T>(res: Response, message: string, data: T): Response => {
     return res.status(200).json({
       success: true,
       message,
       data,
     });
   },
-  created: <T>(res: Response, message: string, data: T) => {
+  created: <T>(res: Response, message: string, data: T): Response => {
     return res.status(201).json({
       success: true,
       message,
@@ -21,7 +21,7 @@ const sendResponse = {
     statusCode: number,
     message: string,
     errors?: FieldError[],
-  ) => {
+  ): Response => {
     return res.status(statusCode).json({
       success: false,
       message,

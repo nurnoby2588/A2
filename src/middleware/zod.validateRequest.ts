@@ -1,5 +1,5 @@
 import type z from "zod";
-import type { Request, Response, NextFunction } from "express";
+import type { Request, Response, NextFunction, RequestHandler } from "express";
 
 interface ValidationSchema {
   body?: z.ZodType;
@@ -7,8 +7,12 @@ interface ValidationSchema {
   query?: z.ZodType;
 }
 
-const validate = (schemas: ValidationSchema) => {
-  return async (req: Request, res: Response, next: NextFunction) => {
+const validate = (schemas: ValidationSchema): RequestHandler => {
+  return async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
     try {
       if (schemas.body) {
         req.body = await schemas.body.parseAsync(req.body);
