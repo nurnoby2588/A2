@@ -54,14 +54,8 @@ export const initDB = async () => {
       `);
 
     console.log(`Database connected on time`, time.rows[0].now);
-  } catch (error: any) {
-    console.error(error);
-    throw new AppError(
-      400,
-      `${error.message}` || "Failed to create table",
-      error,
-    );
+  } catch (error: unknown) {
+    console.error("Failed to initialize database", error);
+    throw error;
   }
 };
-
-
