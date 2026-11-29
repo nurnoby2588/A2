@@ -21,12 +21,12 @@ app.use(cors(corsOptions));
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/events", eventRouter);
 app.use("/api/v1/bookings", bookingRouter);
-app.get("/", (req: Request, res: Response) => {
+app.get("/", (req: Request, res: Response): void => {
   res
     .status(200)
     .send({ success: true, message: "Server is running successfully" });
 });
-app.use((req: Request, res: Response) => {
+app.use((req: Request, res: Response): void => {
   throw new AppError(404, "Route not found");
 });
 
