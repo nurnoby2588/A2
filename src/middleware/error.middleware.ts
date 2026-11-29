@@ -2,6 +2,13 @@ import type { Request, Response, NextFunction } from "express";
 import { AppError } from "../utils/AppError";
 import sendResponse from "../utils/sendResponse";
 import { ZodError } from "zod";
+import { DatabaseError } from "pg";
+
+const DB_ERRORS: Record<string, { status: number; message: string }> = {
+  "23505": { status: 409, message: "email already register" },
+  "22003": { status: 400, message: "Numeric value is out of range" },
+  "22021": { status: 400, message: "Input contains invalid characters" },
+};
 
 const globalError = (
   err: unknown,
@@ -22,6 +29,12 @@ const globalError = (
 
   if (err instanceof SyntaxError && "body" in err) {
     return sendResponse.error(res, 400, "Invalid JSON body");
+  }
+  if (err instanceof DatabaseError && err.code) {
+    const known = DB_ERRORS[err.code];
+    if (known) {
+      return sendResponse.error(res, known.status, known.message);
+    }
   }
   console.error(err);
   return sendResponse.error(res, 500, "Internal Server Error");
