@@ -31,7 +31,10 @@ export const idParamsSchema = z.object({
 
 export const updateEventSchema = eventSchema
   .partial()
-  .refine((data) => Object.keys(data).length > 0, "at least one required");
+  .refine(
+    (data: object): boolean => Object.keys(data).length > 0,
+    "at least one required",
+  );
 
 export type IEventPayload = z.infer<typeof eventSchema>;
 export type TUpdateEventPayload = z.infer<typeof updateEventSchema>;
