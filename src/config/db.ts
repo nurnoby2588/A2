@@ -6,7 +6,7 @@ export const pool = new Pool({
   connectionString: config.database_url,
 });
 
-export const initDB = async () => {
+export const initDB = async ():Promise<void> => {
   try {
     const time = await pool.query(`SELECT NOW()`);
 

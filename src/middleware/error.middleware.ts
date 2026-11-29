@@ -15,7 +15,7 @@ const globalError = (
   req: Request,
   res: Response,
   next: NextFunction,
-) => {
+): Response => {
   if (err instanceof AppError) {
     return sendResponse.error(res, err.statusCode, err.message, err.errors);
   }
