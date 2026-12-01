@@ -5,7 +5,12 @@
   "main": "src/server.ts",
   "scripts": {
     "dev": "tsx watch src/server.ts",
+    "start": "node dist/server.js",
+    "build": "tsup",
     "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "overrides": {
+    "rollup": "npm:@rollup/wasm-node"
   },
   "keywords": [],
   "author": "",
@@ -19,6 +24,7 @@
     "express": "^5.3.0",
     "jsonwebtoken": "^9.0.3",
     "pg": "^8.23.1",
+    "tsup": "^9.0.0",
     "tsx": "^4.23.15",
     "zod": "^4.6.7"
   },
