@@ -5,7 +5,7 @@ import { ZodError } from "zod";
 import { DatabaseError } from "pg";
 
 const DB_ERRORS: Record<string, { status: number; message: string }> = {
-  "23505": { status: 409, message: "email already register" },
+  "23505": { status: 409, message: "email already registered" },
   "22003": { status: 400, message: "Numeric value is out of range" },
   "22021": { status: 400, message: "Input contains invalid characters" },
 };
